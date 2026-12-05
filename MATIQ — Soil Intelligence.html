@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MATIQ — Soil Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<style>
+:root{--bg:#f7f2e6;--card:#fffdf7;--fg:#1f2a1c;--mut:#6b6a55;--g:#1f5a3a;--g2:#2f7d4f;--lime:#a6d65a;--br:#8a5a2b;--bd:#e6dcc4;--sh:0 4px 14px rgba(60,50,20,.08);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a14;--card:#1b261e;--fg:#eef2e6;--mut:#a9b19a;--g:#7fce9a;--g2:#4fa772;--lime:#a6d65a;--br:#d9a56a;--bd:#2c3b30;--sh:none;color-scheme:dark}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font-family:Inter,'Hind Siliguri',system-ui,sans-serif}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;box-shadow:var(--sh);padding:16px}
+.btn{background:var(--g);color:#fff;border-radius:12px;padding:10px 16px;font-weight:600;cursor:pointer;border:0}
+:root:not([data-theme="light"]) .btn{color:#10200f}
+.btn.o{background:transparent;color:var(--g);border:1.5px solid var(--g)}.btn.s{padding:6px 12px;font-size:13px}.btn.r{background:#b4452f;color:#fff}
+.pill{display:inline-block;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:600;background:var(--lime);color:#1f2a1c}
+.mut{color:var(--mut)}.tab{padding:8px 14px;border-radius:99px;cursor:pointer;font-weight:600;font-size:14px;white-space:nowrap}
+.tab.on{background:var(--g);color:#fff}.opt{border:2px solid var(--bd);border-radius:16px;padding:14px;text-align:center;cursor:pointer;background:var(--card);font-weight:600}
+.opt:hover,.opt.on{border-color:var(--g2);background:color-mix(in srgb,var(--lime) 25%,var(--card))}
+.bar{height:10px;border-radius:9px;background:var(--bd);overflow:hidden}.bar i{display:block;height:100%;background:var(--g2)}
+.hero{background:linear-gradient(135deg,#17472d,#2f7d4f 60%,#8a5a2b);color:#fff;border-radius:24px;padding:28px 20px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--g);color:#fff;padding:10px 18px;border-radius:99px;z-index:50;display:none}
+svg text{fill:var(--mut);font-size:10px}.scroll{overflow-x:auto}
+</style></head><body>
+<div id="app" class="max-w-5xl mx-auto p-3 sm:p-5"></div><div id="toast"></div>
+<script>
+const T={
+ tag:['Soil Intelligence for a Sustainable Tomorrow','টেকসই আগামীর জন্য মাটির বুদ্ধিমত্তা'],
+ sub:['Answer 8 simple questions about your land. Get a preliminary soil check, a step-by-step plan, and a nearby MATIQ agent to help.','আপনার জমি নিয়ে ৮টি সহজ প্রশ্নের উত্তর দিন। পান প্রাথমিক মাটি-পরীক্ষা, ধাপে ধাপে পরিকল্পনা ও কাছের এজেন্টের সাহায্য।'],
+ farmer:['Farmer','কৃষক'],agent:['Agent','এজেন্ট'],investor:['Investor','বিনিয়োগকারী'],
+ dash:['Dashboard','ড্যাশবোর্ড'],assess:['Assessment','মূল্যায়ন'],report:['Report','রিপোর্ট'],track:['Tracking','ট্র্যাকিং'],plans:['Plans','প্ল্যান'],
+ reqs:['Requests','অনুরোধ'],earn:['Earnings','আয়'],map:['Agent map','এজেন্ট ম্যাপ'],market:['Marketplace','মার্কেটপ্লেস'],mine:['My funding','আমার বিনিয়োগ'],
+ start:['Start free assessment','বিনামূল্যে শুরু করুন'],next:['Next','পরবর্তী'],back:['Back','পিছনে'],home:['Home','হোম'],
+ free:['Free questions left','বিনামূল্যে প্রশ্ন বাকি'],prelim:['PRELIMINARY — based on your answers, not a laboratory result.','প্রাথমিক — আপনার উত্তরভিত্তিক, ল্যাব ফলাফল নয়।']};
+const t=k=>T[k][S.lang];
+const Q=[
+['What crop are you growing?','আপনি কী ফসল চাষ করছেন?',[['🌾','Rice','ধান'],['🍅','Vegetables','সবজি'],['🌿','Jute','পাট'],['🌽','Maize','ভুট্টা']],0],
+['What type of soil do you have?','আপনার মাটি কেমন?',[['🧱','Sticky clay','এঁটেল'],['🟤','Loamy','দোআঁশ'],['🏖️','Sandy','বালু']],0],
+['Does water stay on your land after irrigation?','সেচের পর কি জমিতে পানি জমে থাকে?',[['💧','Yes, long','হ্যাঁ, অনেকক্ষণ'],['✅','Drains fine','ঠিকমতো নামে']],'w'],
+['Have you seen white salt deposits?','জমিতে সাদা লবণের দাগ দেখেছেন?',[['🧂','Yes','হ্যাঁ'],['🚫','No','না']],'s'],
+['Is your soil becoming harder?','মাটি কি শক্ত হয়ে যাচ্ছে?',[['🪨','Yes','হ্যাঁ'],['🚫','No','না']],'c'],
+['Has your crop yield gone down?','ফলন কি কমেছে?',[['📉','Yes','হ্যাঁ'],['📈','No','না']],'f'],
+['How often do you use fertilizer?','কতবার সার দেন?',[['🌱','Rarely','কম'],['🧪','Every season','প্রতি মৌসুমে'],['⚠️','Heavy, often','অনেক বেশি']],'x'],
+['Have you noticed soil being washed away?','মাটি কি ক্ষয় হয়ে ভেসে যাচ্ছে?',[['🌊','Yes','হ্যাঁ'],['🚫','No','না']],'e']];
+const CAT={
+ s:['Salinity','লবণাক্ততা','Salt build-up in the root zone','Salty irrigation water, poor drainage, coastal intrusion',['Flush with good-quality water during monsoon','Grow salt-tolerant varieties','Mulch to cut evaporation'],['EC (salinity) test','pH test']],
+ c:['Compaction','মাটি শক্ত হওয়া','Dense soil limiting roots and water','Heavy machinery, tilling wet soil, low organic matter',['Deep ploughing once','Add compost or green manure','Avoid tilling when wet'],['Bulk density check','Organic matter test']],
+ w:['Waterlogging','জলাবদ্ধতা','Poor drainage suffocating roots','Clay soil, leveling issues, blocked drains',['Dig field drains','Level the plot','Raised beds for vegetables'],['Texture test','Drainage observation by agent']],
+ f:['Nutrient decline','পুষ্টি হ্রাস','Fertility falling over seasons','Monocropping, residue removal, unbalanced fertilizer',['Rotate with legumes','Return crop residue','Balanced NPK after testing'],['NPK + micronutrient test','Organic matter test']],
+ x:['Fertilizer imbalance','সারের ভারসাম্যহীনতা','Over-use may be hurting soil life','Excess urea or one-nutrient habits',['Stop guesswork; test first','Add compost','Split fertilizer doses'],['pH test','NPK test']],
+ e:['Erosion','মাটি ক্ষয়','Topsoil loss from water or wind','Bare soil, slopes, river-bank fields',['Cover cropping','Plant grass strips','Build small bunds'],['Topsoil depth check','Organic matter test']]};
+const AG=[['Bogura',89.37,24.85,'AG-BG-014',420000,310,180,.82,2300],['Satkhira',89.07,22.72,'AG-SK-007',450000,260,210,.55,1700],['Mymensingh',90.4,24.75,'AG-MY-021',400000,380,160,.4,2100],['Rajshahi',88.6,24.37,'AG-RJ-009',410000,290,140,.9,1800],['Rangpur',89.25,25.75,'AG-RP-003',430000,340,200,.3,2600],['Khulna',89.55,22.82,'AG-KH-011',440000,300,170,.65,1900]];
+const MON=['Jul','Aug','Sep','Oct','Nov','Dec'];
+const S={lang:0,v:'land',tab:{f:'dash',a:'dash',i:'dash'},step:0,ans:{},free:24,plan:'Free',registered:false,rep:null,tab_:0,
+ reqs:[{id:1,n:'Abdul Karim',p:'Bogura Sadar',c:'Rice',i:'Salinity signs',fee:500,st:'new'},{id:2,n:'Hasina Begum',p:'Shibganj',c:'Vegetables',i:'Hard soil',fee:500,st:'new'},{id:3,n:'Jahid Mia',p:'Dupchanchia',c:'Jute',i:'Low yield',fee:500,st:'done'}],
+ earn:[5200,6100,5800,7400,6900,0],comm:[920,1080,1020,1300,1220,0],funds:{},sel:null,toast:0};
+const SL=['new','accepted','sample','lab','done'];
+const SN={new:['Requested','অনুরোধ করা হয়েছে'],accepted:['Agent accepted','এজেন্ট গ্রহণ করেছে'],sample:['Sample collected','নমুনা সংগ্রহ'],lab:['Sent to lab','ল্যাবে পাঠানো'],done:['Completed','সম্পন্ন'],rejected:['Rejected','বাতিল']};
+const bn=n=>S.lang?String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]):n;
+const tk=n=>'৳'+bn(Number(n).toLocaleString('en-IN'));
+function bars(d,lab,h=120,c='var(--g2)'){const m=Math.max(...d,1),w=300/d.length;return`<svg viewBox="0 0 300 ${h+18}" class="w-full">${d.map((v,i)=>{const bh=v/m*h;return`<rect x="${i*w+8}" y="${h-bh}" width="${w-16}" height="${bh}" rx="5" fill="${c}"/><text x="${i*w+w/2}" y="${h+12}" text-anchor="middle">${lab[i]}</text>`}).join('')}</svg>`}
+function mapSvg(){const P=(lo,la)=>[(lo-88)*62+10,(26.7-la)*62+8];
+ const o=[[88.1,26.0],[88.9,26.5],[89.8,26.0],[90.5,25.2],[91.5,25.2],[92.2,24.9],[92.0,24.0],[91.7,23.2],[92.2,21.3],[92.0,20.7],[91.7,22.2],[90.7,22.6],[90.3,22.0],[89.5,21.8],[89.0,22.0],[88.7,22.5],[88.9,23.5],[88.2,24.4],[88.5,25.2]].map(p=>P(...p).join(',')).join(' ');
+ return`<svg viewBox="0 0 300 380" class="w-full max-w-sm mx-auto"><polygon points="${o}" fill="color-mix(in srgb,var(--lime) 30%,var(--card))" stroke="var(--g2)" stroke-width="2"/>${AG.map((a,i)=>{const[x,y]=P(a[1],a[2]);return`<g data-a="pick" data-i="${i}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="${12+a[6]/30}" fill="var(--g2)" opacity=".25"/><circle cx="${x}" cy="${y}" r="7" fill="${a[7]>.5?'var(--g)':'var(--br)'}" stroke="#fff" stroke-width="2"/><text x="${x+12}" y="${y+4}" style="font-weight:700">${a[0]}</text></g>`}).join('')}</svg>`}
+function hdr(){return`<header class="flex items-center justify-between gap-2 mb-4 flex-wrap"><div class="flex items-center gap-2 cursor-pointer" data-a="v" data-v="land"><span class="text-2xl">🌱</span><b class="text-xl" style="color:var(--g)">MATIQ</b></div>
+<nav class="flex gap-1 scroll">${['farmer','agent','investor'].map(r=>`<span class="tab ${S.v==r?'on':''}" data-a="v" data-v="${r}">${t(r)}</span>`).join('')}</nav>
+<button class="btn o s" data-a="lang">${S.lang?'English':'বাংলা'}</button></header>`}
+function tabs(r,list){return`<div class="flex gap-1 scroll mb-4">${list.map(k=>`<span class="tab ${S.tab[r]==k?'on':''}" data-a="tab" data-r="${r}" data-k="${k}">${t(k)}</span>`).join('')}</div>`}
+function land(){return`<div class="hero"><span class="pill">Bangladesh • মাটি</span><h1 class="text-3xl sm:text-5xl font-extrabold mt-3 leading-tight">${t('tag')}</h1><p class="mt-3 max-w-xl opacity-90">${t('sub')}</p>
+<div class="flex gap-2 mt-5 flex-wrap"><button class="btn" style="background:var(--lime);color:#1f2a1c" data-a="v" data-v="farmer">🌾 ${t('start')}</button><button class="btn o" style="color:#fff;border-color:#fff" data-a="v" data-v="agent">${t('agent')}</button><button class="btn o" style="color:#fff;border-color:#fff" data-a="v" data-v="investor">${t('investor')}</button></div></div>
+<div class="grid sm:grid-cols-3 gap-3 mt-4">${[['📱','Soil intelligence for every farmer','প্রতিটি কৃষকের জন্য মাটির বুদ্ধিমত্তা','Simple Bangla/English questions, no lab jargon.'],['🧑‍🌾','A local agent network','স্থানীয় এজেন্ট নেটওয়ার্ক','Agents collect samples and explain reports in the village.'],['🏦','Decentralized investment','বিকেন্দ্রীভূত বিনিয়োগ','Many investors each fund one agent. Proposed model, subject to legal review.']].map(c=>`<div class="card"><div class="text-3xl">${c[0]}</div><b class="block mt-2">${c[S.lang?2:1]}</b><p class="mut text-sm mt-1">${c[3]}</p></div>`).join('')}</div>
+<div class="card mt-4"><b>${t('map')}</b><div class="grid sm:grid-cols-2 gap-3 items-center">${mapSvg()}${mapInfo()}</div></div>`}
+function mapInfo(){const a=AG[S.sel??0];return`<div><h3 class="text-xl font-bold">${a[0]} <span class="pill">${a[7]>.5?'● Available':'● Busy'}</span></h3><p class="mut text-sm">${a[3]}</p><p class="mt-2">👩‍🌾 Farmer demand: <b>${bn(a[5])}</b></p><p>📍 Service area: <b>${bn(a[6])} km²</b></p><p class="mut text-xs mt-2">Sample data. Tap a marker.</p></div>`}
+function farmer(){const L=['dash','assess','report','track','plans'];let h=tabs('f',L);const k=S.tab.f;
+ if(!S.registered)return h+`<div class="card max-w-md mx-auto"><h2 class="text-xl font-bold">${S.lang?'কৃষক নিবন্ধন':'Farmer registration'}</h2>${['Name','Village / District','Phone'].map(x=>`<input class="w-full mt-3 p-3 rounded-xl border" style="background:var(--bg);border-color:var(--bd)" placeholder="${x}">`).join('')}<button class="btn w-full mt-4" data-a="reg">Register</button></div>`;
+ if(k=='dash')h+=`<div class="grid sm:grid-cols-3 gap-3"><div class="card sm:col-span-2"><h2 class="text-xl font-bold">${S.lang?'স্বাগতম, রহিম উদ্দিন 👋':'Welcome, Rahim Uddin 👋'}</h2><p class="mut text-sm">Bogura • ${S.plan} plan</p><button class="btn mt-3" data-a="tab" data-r="f" data-k="assess">${t('start')}</button></div>
+<div class="card"><div class="mut text-sm">${t('free')}</div><div class="text-3xl font-extrabold" style="color:var(--g)">${bn(S.free)}</div><div class="bar mt-2"><i style="width:${S.free/24*100}%"></i></div></div></div>
+<div class="grid sm:grid-cols-2 gap-3 mt-3"><div class="card"><b>Soil health overview</b>${S.rep?risks().map(r=>row(r)).join(''):'<p class="mut mt-2">📭 No assessments yet. Start one to see your overview.</p>'}<p class="mut text-xs mt-2">${t('prelim')}</p></div>
+<div class="card"><b>Nearby agent</b><p class="mt-2">🧑‍🌾 Bogura Sadar Agent <span class="pill">Verified</span></p><p class="mut text-sm">AG-BG-014 • 2.4 km • Available</p></div></div>
+<div class="card mt-3"><b>Previous assessments</b><p class="mut mt-1">${S.rep?`Today — ${CAT[S.rep.top][S.lang]}`:'None yet'}</p></div>`;
+ if(k=='assess')h+=quiz();
+ if(k=='report')h+=S.rep?report():`<div class="card text-center mut">📭 Complete an assessment to see your report.</div>`;
+ if(k=='track'){const m=S.reqs.find(r=>r.me);h+=m?`<div class="card"><b>Request #${m.id}</b><div class="mt-3">${SL.map((s,i)=>{const d=SL.indexOf(m.st)>=i;return`<div class="flex gap-2 items-center py-1"><span>${d?'✅':'⚪'}</span><span class="${d?'':'mut'}">${SN[s][S.lang]}</span></div>`}).join('')}</div><p class="mut text-sm mt-2">Switch to the Agent portal to progress this request.</p></div>`:`<div class="card text-center mut">📭 No service requests yet.</div>`}
+ if(k=='plans')h+=`<div class="grid sm:grid-cols-3 gap-3">${[['Free','৳0','24 questions / month','3 assessments • basic report'],['Plus','৳199/mo','100 questions','Detailed guidance • PDF-style report'],['Pro','৳499/mo','Unlimited','Agent discount • priority support']].map(p=>`<div class="card ${S.plan==p[0]?'ring-2':''}" style="${S.plan==p[0]?'border-color:var(--g2)':''}"><b>${p[0]}</b><div class="text-2xl font-extrabold">${p[1]}</div><p class="text-sm">${p[2]}</p><p class="mut text-sm">${p[3]}</p><button class="btn s mt-3 w-full" data-a="pay" data-p="${p[0]}">${S.plan==p[0]?'Current':'Choose'}</button></div>`).join('')}</div>${S.pay?`<div class="card mt-3"><b>Simulated payment — ${S.pay}</b><div class="flex gap-2 mt-2 flex-wrap">${['bKash','Nagad','Card'].map(m=>`<button class="btn o s" data-a="paid" data-m="${m}">${m}</button>`).join('')}</div><p class="mut text-xs mt-2">Demo only. No real payment.</p></div>`:''}`;
+ return h}
+function row(r){return`<div class="mt-2 text-sm"><div class="flex justify-between"><span>${r[0][S.lang]}</span><b>${bn(r[1])}%</b></div><div class="bar"><i style="width:${r[1]}%;background:${r[1]>60?'var(--br)':'var(--g2)'}"></i></div></div>`}
+function risks(){const a=S.rep.sc;return Object.keys(CAT).map(k=>[CAT[k],Math.min(100,a[k]*45)])}
+function quiz(){if(S.free<8&&S.step==0)return`<div class="card text-center"><div class="text-3xl">🔒</div><p class="mt-2">Free questions used up.</p><button class="btn mt-3" data-a="tab" data-r="f" data-k="plans">${t('plans')}</button></div>`;
+ const q=Q[S.step];return`<div class="card max-w-xl mx-auto"><div class="flex justify-between text-sm mut"><span>${bn(S.step+1)} / ${bn(8)}</span><span>${t('free')}: ${bn(S.free)}</span></div><div class="bar my-2"><i style="width:${(S.step+1)/8*100}%"></i></div>
+<h2 class="text-xl font-bold my-3">${q[S.lang]}</h2><div class="grid grid-cols-2 gap-2">${q[2].map((o,i)=>`<div class="opt ${S.ans[S.step]===i?'on':''}" data-a="ans" data-i="${i}"><div class="text-3xl">${o[0]}</div>${o[S.lang+1]}</div>`).join('')}</div>
+<div class="flex justify-between mt-4"><button class="btn o" data-a="prev" ${S.step?'':'disabled style="opacity:.4"'}>${t('back')}</button><button class="btn" data-a="nxt">${S.step==7?'✔':t('next')}</button></div></div>`}
+function report(){const r=S.rep,c=CAT[r.top];return`<div class="card" style="border-color:var(--br)"><span class="pill" style="background:var(--br);color:#fff">⚠ ${t('prelim')}</span><h2 class="text-2xl font-extrabold mt-3">${c[S.lang]}</h2><p class="mut">${c[2]}</p>
+<div class="grid sm:grid-cols-2 gap-3 mt-3"><div><b>Warning signs observed</b><ul class="list-disc pl-5 text-sm">${r.signs.map(s=>`<li>${s}</li>`).join('')||'<li>No strong signs reported</li>'}</ul><b class="block mt-3">Possible causes</b><p class="text-sm">${c[3]}</p><b class="block mt-3">Suggested soil tests</b><ul class="list-disc pl-5 text-sm">${c[5].map(s=>`<li>${s}</li>`).join('')}</ul></div>
+<div><b>Risk indicators (estimated)</b>${risks().map(row).join('')}</div></div>
+<b class="block mt-4">Action plan</b>${c[4].map((s,i)=>`<div class="flex gap-3 mt-2"><span class="pill">${bn(i+1)}</span><span class="text-sm">${s}</span></div>`).join('')}
+<button class="btn mt-5" data-a="req">🧑‍🌾 Request nearby MATIQ agent</button></div>`}
+function agent(){let h=tabs('a',['dash','reqs','earn']);const k=S.tab.a,e=S.earn[5],act=S.reqs.filter(r=>!['rejected','done'].includes(r.st)&&r.st!='new');
+ if(k=='dash')h+=`<div class="card flex items-center gap-3"><span class="text-4xl">🧑‍🌾</span><div><b>Mst. Rina Akter</b> <span class="pill">✔ Verified</span><div class="mut text-sm">ID AG-BG-014 • Bogura Sadar</div></div></div><div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-3">${[['New requests',S.reqs.filter(r=>r.st=='new').length],['In service',act.length],['Completed',S.reqs.filter(r=>r.st=='done').length],['Month earnings',tk(e)]].map(x=>`<div class="card"><div class="mut text-xs">${x[0]}</div><div class="text-2xl font-extrabold" style="color:var(--g)">${typeof x[1]=='number'?bn(x[1]):x[1]}</div></div>`).join('')}</div>
+<div class="card mt-3"><b>Services</b><p class="text-sm mut">Assessment help • Sample collection • Lab connection • Report explanation • Implementation support</p></div>`;
+ if(k=='reqs')h+=S.reqs.length?S.reqs.map(r=>`<div class="card mb-2"><div class="flex justify-between flex-wrap gap-1"><b>${r.n}</b><span class="pill">${SN[r.st][S.lang]}</span></div><p class="mut text-sm">${r.p} • ${r.c} • ${r.i} • ${tk(r.fee)}</p><div class="flex gap-2 mt-2">${r.st=='new'?`<button class="btn s" data-a="acc" data-id="${r.id}">Accept</button><button class="btn s r" data-a="rej" data-id="${r.id}">Reject</button>`:SL.includes(r.st)&&r.st!='done'?`<button class="btn s" data-a="adv" data-id="${r.id}">Update → ${SN[SL[SL.indexOf(r.st)+1]][S.lang]}</button>`:''}</div></div>`).join(''):'<div class="card mut text-center">📭 No requests</div>';
+ if(k=='earn')h+=`<div class="card"><b>Monthly earnings (৳)</b>${bars(S.earn,MON)}</div><div class="card mt-3"><b>Commission tracking</b>${bars(S.comm,MON,70,'var(--br)')}<p class="mut text-xs">Platform commission: 15% of each service fee.</p></div>`;
+ return h}
+function investor(){let h=tabs('i',['dash','market','mine']);const k=S.tab.i,tot=Object.values(S.funds).reduce((a,b)=>a+b,0);
+ const risk=`<div class="card mt-3 text-sm" style="border-color:var(--br)"><b>Terms &amp; risks</b><p class="mut">Proposed model, subject to legal and regulatory review. Returns are NOT guaranteed; agent revenue depends on farmer demand and may be lower than projected. Capital may be lost. Figures are sample data.</p></div>`;
+ if(k=='dash')h+=`<div class="grid grid-cols-3 gap-3"><div class="card"><div class="mut text-xs">Funded agents</div><div class="text-2xl font-extrabold">${bn(Object.keys(S.funds).length)}</div></div><div class="card"><div class="mut text-xs">Invested</div><div class="text-xl font-extrabold">${tk(tot)}</div></div><div class="card"><div class="mut text-xs">Open</div><div class="text-2xl font-extrabold">${bn(AG.length-Object.keys(S.funds).length)}</div></div></div><div class="card mt-3"><b>${t('map')}</b>${mapSvg()}${mapInfo()}</div>${risk}`;
+ if(k=='market')h+=`<div class="grid sm:grid-cols-2 gap-3">${AG.map((a,i)=>{const raised=Math.round(a[4]*(.15+i*.1))+(S.funds[i]||0);return`<div class="card"><div class="flex justify-between"><b>📍 ${a[0]}</b><span class="pill">${a[3]}</span></div><p class="text-sm mut mt-1">Setup ${tk(a[4])} • ${bn(a[6])} km² • Demand ${bn(a[5])} farmers</p><div class="bar mt-2"><i style="width:${Math.min(100,raised/a[4]*100)}%"></i></div><div class="text-xs mut">${tk(raised)} of ${tk(a[4])} funded</div>
+${S.sel===i+100?`<div class="flex gap-2 mt-2 flex-wrap">${[10000,25000,50000].map(v=>`<button class="btn s o" data-a="fund" data-i="${i}" data-v="${v}">${tk(v)}</button>`).join('')}</div><p class="mut text-xs mt-1">Simulated. Not a guaranteed return.</p>`:`<button class="btn s mt-2" data-a="sel" data-i="${i+100}">Review &amp; fund</button>`}</div>`}).join('')}</div>${risk}`;
+ if(k=='mine')h+=Object.keys(S.funds).length?Object.keys(S.funds).map(i=>{const a=AG[i],rev=[18,22,26,29,31,34].map(x=>x*1000*(a[5]/300)),ex=[14,15,16,17,17,18].map(x=>x*1000);return`<div class="card mb-3"><b>${a[0]} • ${a[3]}</b> <span class="mut text-sm">You: ${tk(S.funds[i])}</span><div class="grid sm:grid-cols-2 gap-3"><div><div class="text-xs mut">Revenue (৳, sample)</div>${bars(rev,MON,80)}</div><div><div class="text-xs mut">Expenses (৳, sample)</div>${bars(ex,MON,80,'var(--br)')}</div></div></div>`}).join('')+risk:`<div class="card text-center mut">📭 No funded agents yet. Explore the marketplace.</div>`;
+ return h}
+function render(){const y=scrollY;app.innerHTML=hdr()+(S.v=='land'?land():S.v=='farmer'?farmer():S.v=='agent'?agent():investor());document.documentElement.lang=S.lang?'bn':'en';scrollTo(0,y)}
+function toast(m){const e=document.getElementById('toast');e.textContent=m;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2200)}
+function compute(){const sc={s:0,c:0,w:0,f:0,x:0,e:0},signs=[],A=S.ans;
+ if(A[2]===0){sc.w+=2;signs.push('Water stays after irrigation');if(A[1]===0)sc.w++}
+ if(A[3]===0){sc.s+=2.2;signs.push('White salt deposits')}
+ if(A[4]===0){sc.c+=2.2;signs.push('Soil getting harder')}
+ if(A[5]===0){sc.f+=1.6;signs.push('Yield has decreased')}
+ if(A[6]==2){sc.x+=2;signs.push('Heavy fertilizer use')}else if(A[6]==1)sc.x+=.5;
+ if(A[7]===0){sc.e+=2.2;signs.push('Soil erosion')}
+ if(A[1]===2)sc.e+=.3;if(A[5]===0&&A[3]===0)sc.f+=.5;
+ const top=Object.keys(sc).sort((a,b)=>sc[b]-sc[a])[0];return{sc,signs,top}}
+const act={
+ v:d=>{S.v=d.v;render()},lang:()=>{S.lang=1-S.lang;render()},tab:d=>{S.tab[d.r]=d.k;if(d.k=='assess'&&S.step==7&&S.rep){S.step=0;S.ans={}}render()},
+ pick:d=>{S.sel=+d.i;render()},sel:d=>{S.sel=+d.i;render()},reg:()=>{S.registered=true;toast('Registered ✔');render()},
+ ans:d=>{S.ans[S.step]=+d.i;render()},prev:()=>{if(S.step>0)S.step--;render()},
+ nxt:()=>{if(S.ans[S.step]===undefined)return toast(S.lang?'একটি উত্তর বেছে নিন':'Please choose an answer');
+  if(S.step<7){S.step++;return render()}S.rep=compute();S.free-=8;S.step=0;S.ans={};S.tab.f='report';toast('Report ready');render()},
+ req:()=>{if(!S.reqs.some(r=>r.me))S.reqs.unshift({id:9,n:'Rahim Uddin (you)',p:'Bogura',c:'Rice',i:CAT[S.rep.top][0],fee:500,st:'new',me:1});toast('Request sent to nearby agent ✔');S.tab.f='track';render()},
+ acc:d=>{S.reqs.find(r=>r.id==d.id).st='accepted';toast('Request accepted');render()},rej:d=>{S.reqs.find(r=>r.id==d.id).st='rejected';toast('Request rejected');render()},
+ adv:d=>{const r=S.reqs.find(r=>r.id==d.id);r.st=SL[SL.indexOf(r.st)+1];if(r.st=='done'){S.earn[5]+=r.fee*.85;S.comm[5]+=r.fee*.15;toast('Completed — earnings updated 💰')}else toast('Status updated');render()},
+ fund:d=>{S.funds[d.i]=(S.funds[d.i]||0)+ +d.v;S.sel=null;toast('Funding simulated ✔');render()},
+ pay:d=>{if(S.plan!=d.p){S.pay=d.p;render()}},paid:d=>{S.plan=S.pay;S.free=S.plan=='Free'?24:S.plan=='Plus'?100:999;S.pay=null;toast(d.m+' payment simulated ✔');render()}};
+app.onclick=e=>{const n=e.target.closest('[data-a]');if(n&&act[n.dataset.a])act[n.dataset.a](n.dataset)};
+render();
+</script></body></html>
